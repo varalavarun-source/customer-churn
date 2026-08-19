@@ -1,0 +1,438 @@
+SALES FORECASTING XGBOOST PROJECT Deployment and Presentation
+Documentation =========================================
+
+1.  PROJECT OVERVIEW
+
+This project is a Sales Forecasting machine learning project.
+
+The goal is to predict future sales using historical sales information
+and time-based features.
+
+The model used is XGBoost Regressor.
+
+The complete workflow was:
+
+1.  Exploratory Data Analysis (EDA)
+2.  Feature Engineering
+3.  Model Training
+4.  Model Saving
+5.  Creating a serving application
+6.  Creating a Docker container
+7.  Building and pushing the container image
+8.  Uploading the model to Vertex AI
+9.  Deploying the model to a Vertex AI Endpoint
+10. Testing the deployed model with a real prediction
+
+The final deployed model successfully returned:
+
+Prediction: 66.90519714355469
+
+2.  FEATURE ENGINEERING
+
+Feature engineering was completed before model training.
+
+The final model uses 14 features:
+
+1.  Lag_1
+2.  Lag_7
+3.  Lag_14
+4.  Lag_30
+5.  Rolling_Mean_7
+6.  Rolling_Mean_30
+7.  Rolling_Std_7
+8.  Day
+9.  Day_of_Week
+10. Month
+11. Quarter
+12. Year
+13. Week_of_Year
+14. Is_Weekend
+
+Lag features use previous sales values. For example, Lag_1 represents a
+previous sales value and Lag_7 represents a sales value from seven
+periods earlier.
+
+Rolling features capture recent sales behavior, such as the seven-period
+and thirty-period rolling averages.
+
+The date features help the model understand patterns related to the day,
+week, month, quarter, and year.
+
+Is_Weekend helps the model identify differences between weekdays and
+weekends.
+
+3.  MODEL
+
+The machine learning model is:
+
+XGBoost Regressor
+
+The model was saved as:
+
+xgboost_sales_forecasting.joblib
+
+The saved model was successfully loaded and confirmed as:
+
+<class ‘xgboost.sklearn.XGBRegressor’>
+
+The model expects 14 input features.
+
+4.  SERVING APPLICATION
+
+A FastAPI serving application was created in main.py.
+
+The application loads the saved XGBoost model and provides an API
+endpoint for prediction.
+
+The model file is placed inside:
+
+/app/model/xgboost_sales_forecasting.joblib
+
+The serving application runs using Uvicorn on port 8080.
+
+The important container startup command is:
+
+uvicorn main:app –host 0.0.0.0 –port 8080
+
+5.  DOCKER CONTAINER
+
+The project was packaged into a Docker container.
+
+The Dockerfile uses:
+
+python:3.11-slim
+
+The container installs the required Python packages and copies the model
+and serving application into the container.
+
+The required packages include:
+
+fastapi uvicorn[standard] joblib xgboost==3.3.0 pandas scikit-learn
+
+XGBoost was pinned to version 3.3.0 so that the serving environment uses
+the same required XGBoost version.
+
+6.  DOCKER BUILD
+
+The Docker image was successfully built using Google Cloud Build.
+
+The final image is:
+
+asia-south1-docker.pkg.dev/sales-forecasting-vertex-ai/sales-forecasting/xgboost-sales-forecasting:latest
+
+The successful Cloud Build took approximately:
+
+2 minutes 4 seconds
+
+The build status was:
+
+SUCCESS
+
+This confirmed that the container could be built and pushed
+successfully.
+
+7.  VERTEX AI MODEL UPLOAD
+
+After the container was successfully built, the container was uploaded
+as a Vertex AI Model.
+
+The new model ID was:
+
+8682786149942427648
+
+Display name:
+
+sales-forecasting-xgboost-v2
+
+Region:
+
+asia-south1
+
+8.  VERTEX AI ENDPOINT
+
+An existing Vertex AI endpoint was used.
+
+Endpoint display name:
+
+sales-forecasting-xgboost-endpoint
+
+Endpoint ID:
+
+8818103045972819968
+
+Region:
+
+asia-south1
+
+The new model was deployed to this endpoint.
+
+9.  MODEL DEPLOYMENT
+
+The deployed model ID is:
+
+5605585156308992000
+
+Display name:
+
+sales-forecasting-xgboost-deployed
+
+Machine type:
+
+n1-standard-2
+
+Minimum replicas:
+
+1
+
+Maximum replicas:
+
+1
+
+Available replicas:
+
+1
+
+Traffic split:
+
+100%
+
+This means the deployed model is healthy and all endpoint traffic is
+currently being sent to this model.
+
+10. DEPLOYMENT VERIFICATION
+
+The endpoint status showed:
+
+availableReplicaCount: 1
+
+This confirms that one serving replica is available.
+
+The endpoint was therefore not just created; the model was successfully
+started and made available for serving.
+
+11. LIVE PREDICTION TEST
+
+A live prediction was sent to the deployed Vertex AI endpoint using the
+14 required features.
+
+The endpoint returned:
+
+Prediction: [66.90519714355469]
+
+This confirms that the complete deployment pipeline is working.
+
+The flow is:
+
+Input features | v Vertex AI Endpoint | v Deployed XGBoost Model | v
+Prediction | v 66.90519714355469
+
+12. IMPORTANT DEPLOYMENT ISSUE ENCOUNTERED
+
+During the first container build, the requirements file used:
+
+xgboost==3.3.0
+
+The Docker image initially used:
+
+python:3.11-slim
+
+XGBoost 3.3.0 required Python 3.12 or newer, so the first build failed.
+
+The error was:
+
+ERROR: Could not find a version that satisfies the requirement
+xgboost==3.3.0
+
+The solution was to update the serving environment so that the Python
+version is compatible with XGBoost 3.3.0.
+
+After correcting the environment and rebuilding the container, the Cloud
+Build completed successfully.
+
+This was an important compatibility issue between the Python version and
+the XGBoost version.
+
+13. SIMPLE END-TO-END EXPLANATION
+
+The project started with historical sales data.
+
+First, EDA was performed to understand the data.
+
+Next, feature engineering was performed. Historical sales and date
+information were converted into useful features such as lag values,
+rolling averages, day, month, quarter, and weekend indicators.
+
+The XGBoost model was then trained using these features.
+
+After training, the model was saved as a Joblib file.
+
+For deployment, a FastAPI application was created to load the model and
+serve predictions.
+
+The application and model were packaged into a Docker container.
+
+The Docker container was built using Google Cloud Build and pushed to
+Artifact Registry.
+
+The container was then uploaded as a model to Vertex AI.
+
+The model was deployed to a Vertex AI Endpoint.
+
+Finally, a live prediction request was sent to the endpoint.
+
+The endpoint returned 66.90519714355469, confirming that the deployed
+model is working correctly.
+
+14. PRESENTATION SCRIPT
+
+You can explain the project in the meeting using the following simple
+script:
+
+“Hi, I will explain the sales forecasting project and how I deployed the
+model to Vertex AI.
+
+I started with the historical sales data and performed EDA to understand
+the data and identify useful patterns.
+
+After that, I completed feature engineering. The model uses 14 features.
+These include lag features such as Lag_1, Lag_7, Lag_14 and Lag_30,
+rolling mean and rolling standard deviation features, and date-related
+features such as day, month, quarter, year and whether the day is a
+weekend.
+
+For the machine learning model, I used XGBoost Regressor.
+
+After training, I saved the model as a Joblib file.
+
+For deployment, I created a FastAPI serving application. The application
+loads the saved model and provides a prediction API.
+
+Then I created a Dockerfile and packaged the FastAPI application, the
+model, and the required Python libraries into a Docker container.
+
+There was one compatibility issue during the first build. XGBoost 3.3.0
+requires Python 3.12 or newer, while the initial container used Python
+3.11. I corrected the Python environment and rebuilt the container.
+
+After that, the Docker image was successfully built using Google Cloud
+Build and pushed to Artifact Registry.
+
+I then uploaded the container as a model to Vertex AI. The new model ID
+is 8682786149942427648.
+
+Next, I deployed that model to the Vertex AI endpoint. The deployed
+model ID is 5605585156308992000.
+
+The endpoint has one available replica and 100 percent of the traffic is
+going to the new deployed model.
+
+Finally, I tested the endpoint with the required 14 features.
+
+The live endpoint returned a prediction of 66.90519714355469.
+
+So the complete pipeline is now working from feature engineering and
+model training all the way through containerization, Vertex AI
+deployment, and live prediction.”
+
+15. IF THEY ASK: WHY DID YOU USE DOCKER?
+
+Answer:
+
+“I used Docker to package the model, application code, and dependencies
+into one consistent environment. This makes deployment easier and helps
+avoid dependency and environment problems when moving the model to
+Vertex AI.”
+
+16. IF THEY ASK: WHY VERTEX AI?
+
+Answer:
+
+“Vertex AI provides a managed environment for deploying and serving
+machine learning models. Instead of manually managing servers, the model
+can be deployed to an endpoint and used for predictions.”
+
+17. IF THEY ASK: WHAT IS FEATURE ENGINEERING?
+
+Answer:
+
+“Feature engineering means converting the raw data into useful inputs
+that help the machine learning model learn patterns. In this project, I
+created lag features, rolling statistics, and date-based features.”
+
+18. IF THEY ASK: WHAT ARE LAG FEATURES?
+
+Answer:
+
+“Lag features use previous sales values as inputs. For example, Lag_1
+uses a previous sales value, while Lag_7 uses the sales value from seven
+periods earlier. They help the model learn historical sales patterns.”
+
+19. IF THEY ASK: WHAT ARE ROLLING FEATURES?
+
+Answer:
+
+“Rolling features summarize recent sales behavior. For example,
+Rolling_Mean_7 represents the recent seven-period average, while
+Rolling_Mean_30 represents the recent thirty-period average.”
+
+20. IF THEY ASK: IS THE MODEL REALLY DEPLOYED?
+
+Answer:
+
+“Yes. The Vertex AI endpoint shows one available replica, and 100
+percent of traffic is routed to the deployed model. I also tested the
+endpoint with a live prediction and received 66.90519714355469.”
+
+21. IF THEY ASK: HOW DO YOU KNOW THE DEPLOYMENT WORKS?
+
+Answer:
+
+“I verified the endpoint status and confirmed that one replica is
+available. Then I sent a prediction request to the endpoint and received
+a valid prediction. So the model is not only deployed but also serving
+predictions.”
+
+22. IF THEY ASK: WHAT HAPPENS WHEN A NEW MODEL IS READY?
+
+Answer:
+
+“The same deployment process can be repeated. We can build a new
+container image, upload the new model to Vertex AI, deploy it to the
+endpoint, and route traffic to the new model.”
+
+23. SIMPLE DEPLOYMENT FLOW FOR THE TEAM
+
+The reusable deployment flow is:
+
+Train model | v Save model | v Create serving application | v Create
+Docker image | v Build with Cloud Build | v Push to Artifact Registry |
+v Upload model to Vertex AI | v Deploy model to Vertex AI Endpoint | v
+Test prediction
+
+This process can be used as a standard pattern for other machine
+learning projects in the team.
+
+24. FINAL STATUS
+
+The sales forecasting model is successfully deployed and serving
+predictions.
+
+Model: sales-forecasting-xgboost-v2
+
+Model ID: 8682786149942427648
+
+Endpoint: sales-forecasting-xgboost-endpoint
+
+Endpoint ID: 8818103045972819968
+
+Deployed Model ID: 5605585156308992000
+
+Machine: n1-standard-2
+
+Available replicas: 1
+
+Traffic: 100%
+
+Live prediction: 66.90519714355469
+
+Overall status: SUCCESS
